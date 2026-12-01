@@ -5,6 +5,13 @@ pub fn build(b: *std.Build) void {
         .default_target = .{
             // Our target is arm-none-eabi
             .cpu_arch = .arm,
+
+            // Model **MUST** be armv7tdmi
+            // Taken from https://github.com/jonot-cyber/gba-template/blob/41687b719a7aab937537520f4fdba4426e28f181/build.zig
+            .cpu_model = .{
+                .explicit = &std.Target.arm.cpu.arm7tdmi,
+            },
+
             .abi = .eabi,
             .os_tag = .freestanding,
         },
