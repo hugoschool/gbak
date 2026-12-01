@@ -30,6 +30,10 @@ _bootstrap:
     strh r2, [r0]
     ldr r3, [r0]
 
+    // setup stack
+    ldr r13, =hw_wram_stack_addr
+    ldr r13, [r13]
+
     // VRAM color fill
     // @note
     // - very, very, very slow VRAM update
@@ -53,6 +57,9 @@ color_loop:
 // Data area
 //---
 .balign 4
+hw_wram_stack_addr:
+    .long 0x03007F00
+
 vram_addr:
     .long 0x06000000
 
