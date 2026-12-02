@@ -1,18 +1,65 @@
 const DISPCNT_ADDR: *volatile u16 = @ptrFromInt(0x04000000);
 const VRAM_ADDR: [*]volatile u16 = @ptrFromInt(0x06000000);
 
-const Color = u16;
+pub const width: u16 = 240;
+pub const height: u16 = 160;
 
-const width = 240;
-const height = 160;
+pub const Color = enum(u16) {
+    White = 0x7fff,
+    Light = 0xad55,
+    Dark = 0x528a,
+    Black = 0x0000,
+    Blue = 0x7c00,
+    Green = 0x03e0,
+    Red = 0x001f,
+    // Special colors
+    // None = -1,
+    // Invert = -2,
+};
+
+// TODO: make it work correctly
+//
+// pub fn get_color(r: u16, g: u16, b: u16) Color {
+//     return @fromBackingInt(@intCast(b << 10 | g << 5 | r));
+// }
 
 pub fn init() void {
     // select mode 3: full screen Video RAM
     // select background 2: required by the mode 3
     DISPCNT_ADDR.* = 0x0403;
+}
 
-    // red : 0x001f (5 bits)
-    for (0..240 * 160) |i| {
-        VRAM_ADDR[i] = 0x001f;
+pub fn clear(color: Color) void {
+    for (0..width * height) |i| {
+        VRAM_ADDR[i] = @backingInt(color);
     }
+}
+
+pub fn pixel(x: i16, y: i16, color: Color) void {
+    var size: usize = @intCast(y * width);
+    size += @intCast(x);
+
+    VRAM_ADDR[size] = @backingInt(color);
+}
+
+pub fn rect(x1: i16, y1: i16, x2: i16, y2: i16, color: Color) void {
+    // TODO: is this optimized? couldn't I do it in another more "optimized" way
+    const y1_usize: usize = @intCast(y1);
+    const y2_usize: usize = @intCast(y2);
+    const x1_usize: usize = @intCast(x1);
+    const x2_usize: usize = @intCast(x2);
+
+    for (y1_usize..y2_usize) |y| {
+        for (x1_usize..x2_usize) |x| {
+            VRAM_ADDR[(width * y) + x] = @backingInt(color);
+        }
+    }
+}
+
+pub fn get_pixel(x: i16, y: i16) Color {
+    var size: usize = @intCast(y);
+    size *= width;
+    size += @intCast(x);
+
+    return @fromBackingInt(@intCast(VRAM_ADDR[size]));
 }
