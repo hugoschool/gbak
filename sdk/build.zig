@@ -13,8 +13,14 @@ pub fn build(b: *std.Build) void {
         }),
     });
 
+    // Dependencies
     const clap = b.dependency("clap", .{});
     exe.root_module.addImport("clap", clap.module("clap"));
+    const zigimg = b.dependency("zigimg", .{
+        .target = target,
+        .optimize = optimize,
+    });
+    exe.root_module.addImport("zigimg", zigimg.module("zigimg"));
 
     b.installArtifact(exe);
 

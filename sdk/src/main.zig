@@ -2,6 +2,7 @@ const clap = @import("clap");
 const std = @import("std");
 
 const args = @import("args.zig");
+const font = @import("font.zig");
 const header = @import("header.zig");
 
 pub fn main(init: std.process.Init) !void {
@@ -35,5 +36,6 @@ pub fn main(init: std.process.Init) !void {
 
     switch (command.?) {
         .header => try header.main(init.io, init.gpa, &iter, res),
+        .font => try font.main(init.io, init.gpa, &iter, res),
     }
 }
