@@ -79,6 +79,7 @@ pub const Font = struct {
             \\--ascii-start <usize> ASCII value of the first char
             \\--ascii-end <usize>   ASCII value of the last char
             \\--margin <usize>      Margin between each char (default: 0)
+            \\--debug               Prints each char in the terminal
             \\
             \\-h, --help  Display this help and exit.
             \\

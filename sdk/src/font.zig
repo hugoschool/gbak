@@ -54,6 +54,8 @@ fn convertMain(io: std.Io, gpa: std.mem.Allocator, iter: *std.process.Args.Itera
 
     const input_file_path = res.args.input.?;
     const output_file_path = res.args.output.?;
+    const debug: bool = res.args.debug != 0;
+
     const char_width = res.args.width.?;
     const char_height = res.args.height.?;
     const ascii_start = res.args.@"ascii-start".?;
@@ -76,6 +78,9 @@ fn convertMain(io: std.Io, gpa: std.mem.Allocator, iter: *std.process.Args.Itera
     var image = try zigimg.Image.fromFilePath(gpa, io, input_file_path, read_buffer[0..]);
     defer image.deinit(gpa);
 
+    var stdout_writer = std.Io.File.stdout().writerStreaming(io, &.{});
+    const stdout = &stdout_writer.interface;
+
     const initial_x = margin;
 
     var y = margin;
@@ -92,20 +97,26 @@ fn convertMain(io: std.Io, gpa: std.mem.Allocator, iter: *std.process.Args.Itera
                     const pixel = image.pixels.rgba32[position];
 
                     if ((pixel.r == 0) and (pixel.g == 0) and (pixel.b == 0)) {
-                        std.debug.print("#", .{});
+                        if (debug) {
+                            try stdout.print("#", .{});
+                        }
                         char_bits.set(char_x);
-                    } else {
-                        std.debug.print(" ", .{});
+                    } else if (debug) {
+                        try stdout.print(" ", .{});
                     }
                 }
-                std.debug.print("  = {}\n", .{char_bits.count()});
+                if (debug) {
+                    try stdout.print("  = {}\n", .{char_bits.count()});
+                }
                 _ = try writeOutBitset(writer, char_bits);
             }
 
             chars_amount += 1;
             // Go to the next column
             x += char_width + margin;
-            std.debug.print("\n", .{});
+            if (debug) {
+                try stdout.print("\n", .{});
+            }
         }
         // Reset the X position
         x = initial_x;
@@ -125,10 +136,7 @@ fn convertMain(io: std.Io, gpa: std.mem.Allocator, iter: *std.process.Args.Itera
     _ = try writer.print("    {s},\n", .{"}"});
     _ = try writer.print("{s};\n", .{"}"});
 
-    var stdout = std.Io.File.stdout().writerStreaming(io, &.{});
-    const interface = &stdout.interface;
-
-    try interface.print("Successfully wrote to {s}\n", .{output_file_path});
+    try stdout.print("Successfully wrote to {s}\n", .{output_file_path});
 }
 
 pub fn main(io: std.Io, gpa: std.mem.Allocator, iter: *std.process.Args.Iterator, main_args: args.Main.Args) !void {
