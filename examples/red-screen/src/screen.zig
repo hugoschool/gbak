@@ -17,6 +17,32 @@ pub const Color = enum(u16) {
     // Invert = -2,
 };
 
+pub const Font = struct {
+    bitmap: []u8,
+    ascii_start: u8,
+    ascii_end: u8,
+    info: union {
+        pub const Monospace = struct {
+            width: u8,
+            height: u8,
+            count: u16,
+        };
+
+        pub const Proportional = struct {
+            pub const Glyph = struct {
+                width: usize,
+                height: usize,
+            };
+
+            glyphs: [128]Glyph,
+            count: u16,
+        };
+
+        monospace: Monospace,
+        proportional: Proportional,
+    },
+};
+
 // TODO: make it work correctly
 //
 // pub fn get_color(r: u16, g: u16, b: u16) Color {
