@@ -1,6 +1,11 @@
+const std = @import("std");
 const font_import = @import("font.zig");
+const utils = @import("utils.zig");
 
 const font = font_import.font;
+
+// We can go much higher, but I think it's probably enough :)
+const BUFFER_SIZE: u16 = 256;
 
 const DISPCNT_ADDR: *volatile u16 = @ptrFromInt(0x04000000);
 const VRAM_ADDR: [*]volatile u16 = @ptrFromInt(0x06000000);
@@ -101,7 +106,7 @@ pub fn get_pixel(x: i16, y: i16) Color {
 /// Displays a singular char, given as parameter
 ///
 /// Fails silently if the char cannot be displayed
-pub fn ascii(char: u8) void {
+pub fn ascii(char: u8, x: i16, y: i16, color: Color) void {
     if ((char < font.ascii_start) or (char > font.ascii_end)) {
         return;
     }
@@ -111,21 +116,43 @@ pub fn ascii(char: u8) void {
         .proportional => |value| value.height,
     };
 
-    const color = Color.Black;
+    const font_offset = @as(u16, font_height) * (@as(u16, char) - @as(u16, font.ascii_start));
 
-    const offset = @as(u16, font_height) * (@as(u16, char) - @as(u16, font.ascii_start));
+    for (0..font_height) |font_y| {
+        var line = @bitReverse(font.bitmap.*[font_y + font_offset]);
+        var font_x: u8 = 0;
 
-    for (0..font_height) |y| {
-        var line = @bitReverse(font.bitmap.*[y + offset]);
-        var x: u8 = 0;
-
-        while (x < 8) {
+        while (font_x < 8) {
             if (line & 0x01 == 0x01) {
-                pixel(x, @intCast(y), color);
+                pixel(x + font_x, y + @as(i16, @intCast(font_y)), color);
             }
 
-            x += 1;
+            font_x += 1;
             line = line >> 1;
         }
     }
+}
+
+pub fn text(string: []const u8, x: i16, y: i16, color: Color) void {
+    const font_width = switch (font.info) {
+        .monospace => |value| value.width,
+        .proportional => |value| value.width,
+    };
+
+    for (0..string.len) |i| {
+        ascii(string[i], x + (@as(i16, @intCast(i)) * font_width), y, color);
+    }
+}
+
+pub fn print(
+    comptime format: []const u8,
+    args: anytype,
+    x: i16,
+    y: i16,
+    color: Color,
+) void {
+    var buf: [BUFFER_SIZE]u8 = undefined;
+
+    _ = std.mem.print(&buf, format, args) catch utils.panic();
+    text(&buf, x, y, color);
 }
