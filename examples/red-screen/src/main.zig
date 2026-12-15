@@ -10,5 +10,7 @@ export fn main() callconv(.c) void {
     const pixel_color = screen.get_pixel(42, 42);
     screen.pixel(55, 65, pixel_color);
 
+    screen.ascii('c');
+
     while (true) {}
 }

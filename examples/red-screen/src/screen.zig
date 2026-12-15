@@ -1,3 +1,7 @@
+const font_import = @import("font.zig");
+
+const font = font_import.font;
+
 const DISPCNT_ADDR: *volatile u16 = @ptrFromInt(0x04000000);
 const VRAM_ADDR: [*]volatile u16 = @ptrFromInt(0x06000000);
 
@@ -92,4 +96,36 @@ pub fn get_pixel(x: i16, y: i16) Color {
     size += @intCast(x);
 
     return @fromBackingInt(@intCast(VRAM_ADDR[size]));
+}
+
+/// Displays a singular char, given as parameter
+///
+/// Fails silently if the char cannot be displayed
+pub fn ascii(char: u8) void {
+    if ((char < font.ascii_start) or (char > font.ascii_end)) {
+        return;
+    }
+
+    const font_height = switch (font.info) {
+        .monospace => |value| value.height,
+        .proportional => |value| value.height,
+    };
+
+    const color = Color.Black;
+
+    const offset = @as(u16, font_height) * (@as(u16, char) - @as(u16, font.ascii_start));
+
+    for (0..font_height) |y| {
+        var line = @bitReverse(font.bitmap.*[y + offset]);
+        var x: u8 = 0;
+
+        while (x < 8) {
+            if (line & 0x01 == 0x01) {
+                pixel(x, @intCast(y), color);
+            }
+
+            x += 1;
+            line = line >> 1;
+        }
+    }
 }
