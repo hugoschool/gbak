@@ -1,5 +1,15 @@
+# Zig stuff
 .zig-cache
 zig-out
 zig-pkg
+
+# GBA binaries
+*.bin
 *.gba
+
+# Fonts
 *.png
+
+# Emulator specific
+*.bin
+saves/
