@@ -18,26 +18,30 @@ pub const Color = enum(u16) {
 };
 
 pub const Font = struct {
-    bitmap: []u8,
+    pub const InfoTag = enum {
+        monospace,
+        proportional,
+    };
+    pub const Monospace = struct {
+        width: u8,
+        height: u8,
+        count: u16,
+    };
+
+    pub const Proportional = struct {
+        pub const Glyph = struct {
+            width: usize,
+            height: usize,
+        };
+
+        glyphs: [128]Glyph,
+        count: u16,
+    };
+
+    bitmap: []const u8,
     ascii_start: u8,
     ascii_end: u8,
-    info: union {
-        pub const Monospace = struct {
-            width: u8,
-            height: u8,
-            count: u16,
-        };
-
-        pub const Proportional = struct {
-            pub const Glyph = struct {
-                width: usize,
-                height: usize,
-            };
-
-            glyphs: [128]Glyph,
-            count: u16,
-        };
-
+    info: union(InfoTag) {
         monospace: Monospace,
         proportional: Proportional,
     },
