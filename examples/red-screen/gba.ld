@@ -7,6 +7,11 @@ MEMORY {
 }
 
 SECTIONS {
+    /* Force the origin to be at the start of the ROM */
+    . = ORIGIN(rom);
+
+    __rom_start = .;
+
     .text : {
         KEEP(*(.text.bootstrap));
         KEEP(*(.text));
@@ -15,4 +20,9 @@ SECTIONS {
     .rodata : {
         KEEP(*(.rodata));
     } > rom
+
+    __rom_end = .;
 }
+
+__text_size = SIZEOF(.text);
+__rodata_size = SIZEOF(.rodata);
